@@ -7,8 +7,8 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from ..errors import SourceError
-from ..products import ProductDetails, as_count, as_text
+from ...errors import SourceError
+from ...products import ProductDetails, as_count, as_text
 
 
 HOST_INTERVAL = 0.2

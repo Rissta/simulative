@@ -1,8 +1,8 @@
 import re
 from html.parser import HTMLParser
 
-from ..errors import CardDetailsError
-from ..products import ProductDetails, as_count, as_text
+from ...errors import CardDetailsError
+from ...products import ProductDetails, as_count, as_text
 
 
 ITEM_ID = r"^([1-9][0-9]*_)?[1-9][0-9]*$"

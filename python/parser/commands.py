@@ -17,7 +17,7 @@ from catalog.products import MARKETPLACES
 from catalog.selection import Selection
 from catalog.sources.aliexpress import MARKETPLACE as ALIEXPRESS
 from catalog.sources.aliexpress import Storefront, probe_storefront, probe_storefront_file
-from catalog.sources.wb_details import WildberriesDetails
+from catalog.sources.wildberries.details import WildberriesDetails
 from catalog.sources.wildberries import Wildberries, probe_source
 from catalog.store import CatalogStore
 from db import connect_db

@@ -8,8 +8,8 @@ from .errors import CardDetailsError, SourceError
 from .products import MARKETPLACES, ProductDetails
 from .selection import Selection
 from .sources.aliexpress import Storefront
-from .sources.aliexpress_details import ITEM_ID
-from .sources.wb_details import DETAIL_CONNECTIONS, WildberriesDetails
+from .sources.aliexpress.details import ITEM_ID
+from .sources.wildberries.details import DETAIL_CONNECTIONS, WildberriesDetails
 from .store import CatalogStore
 
 

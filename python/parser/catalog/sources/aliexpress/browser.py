@@ -23,7 +23,7 @@ from selenium.webdriver.remote.client_config import ClientConfig
 from selenium.webdriver.support.ui import WebDriverWait
 from urllib3.exceptions import HTTPError
 
-from ..errors import SourceError, StorefrontPause, TemporarySourceError
+from ...errors import SourceError, StorefrontPause, TemporarySourceError
 
 
 ALIEXPRESS = "https://aliexpress.ru"

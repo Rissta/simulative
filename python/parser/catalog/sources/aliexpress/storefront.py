@@ -9,12 +9,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from ..errors import SourceError, StorefrontPause
-from ..planning import CATEGORIES, CATEGORY_SIZE, CatalogCategory, Category, PriceDistribution, category_key
-from ..price_bands import deciles
-from ..products import KOPECK, PRICE_LIMIT, CatalogPage, Product, ProductDetails, as_count, as_number, as_text, normalize
-from .aliexpress_browser import ALIEXPRESS, AliExpressBrowser, DirectoryRedirect
-from .aliexpress_details import ITEM_ID, item_details
+from ...errors import SourceError, StorefrontPause
+from ...planning import CATEGORIES, CATEGORY_SIZE, CatalogCategory, Category, PriceDistribution, category_key
+from ...price_bands import deciles
+from ...products import KOPECK, PRICE_LIMIT, CatalogPage, Product, ProductDetails, as_count, as_number, as_text, normalize
+from .browser import ALIEXPRESS, AliExpressBrowser, DirectoryRedirect
+from .details import ITEM_ID, item_details
 
 
 LOG = logging.getLogger(__name__)

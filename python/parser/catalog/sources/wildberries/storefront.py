@@ -6,11 +6,11 @@ from urllib.parse import parse_qs
 
 import httpx
 
-from ..errors import SourceError, TemporarySourceError
-from ..planning import CATEGORIES, CatalogCategory, Category, PriceDistribution, category_key, resolve_category
-from ..products import CatalogPage, Product, as_count, as_number, as_text, normalize
-from ..price_bands import deciles
-from .wb_prices import filter_data, read_bounds
+from ...errors import SourceError, TemporarySourceError
+from ...planning import CATEGORIES, CatalogCategory, Category, PriceDistribution, category_key, resolve_category
+from ...products import CatalogPage, Product, as_count, as_number, as_text, normalize
+from ...price_bands import deciles
+from .prices import filter_data, read_bounds
 
 
 WB_URL = "https://www.wildberries.ru/__internal/u-search/exactmatch/ru/common/v18/search"
@@ -106,8 +106,8 @@ class Wildberries(JsonSource):
         self.subjects_by_phrase: dict[str, dict[int, str]] = {}
 
     async def open_session(self):
-        from .wb_session.headers import HEADERS
-        from .wb_session.browser import COOKIE_NEED, get_token
+        from .session.headers import HEADERS
+        from .session.browser import COOKIE_NEED, get_token
 
         try:
             token = await asyncio.to_thread(get_token)
