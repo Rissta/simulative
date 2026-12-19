@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" th:content="${_csrf.token}">
+    <meta name="csrf-header" th:content="${_csrf.headerName}">
+    <title>Сбор каталога</title>
+    <link rel="stylesheet" th:href="@{/parser.css}">
+    <script defer th:src="@{/parser.js}"></script>
+</head>
+<body>
+<main th:data-state="@{/parser/state}" th:data-run="@{/parser/run}" th:data-stop="@{/parser/stop}">
+    <nav class="admin-links" aria-label="Навигация">
+        <a th:href="@{/}">← Прогноз</a>
+        <form method="post" th:action="@{/logout}"><button type="submit">Выйти</button></form>
+    </nav>
+    <header class="page-header">
+        <h1>Управление прогнозом</h1>
+        <p>На обеих площадках собираем по 3 000 товаров на категорию, по 300 в каждом из 10 ценовых диапазонов.</p>
+    </header>
+
+    <section class="panel controls" aria-label="Управление парсером">
+        <fieldset class="marketplaces">
+            <legend>Площадка</legend>
+            <label><input type="radio" name="marketplace" value="wb" checked><span>Wildberries</span></label>
+            <label><input type="radio" name="marketplace" value="aliexpress"><span>AliExpress</span></label>
+        </fieldset>
+        <form id="parser-form">
+            <label for="target" class="field-label">Лимит на площадку, карточек</label>
+            <div class="action-row">
+                <input type="number" id="target" name="target" th:value="${defaultTarget}"
+                       min="3000" max="2147483647" step="1" required>
+                <button type="submit" class="primary" value="collect">Запустить сбор</button>
+                <button type="submit" value="collect-all">Запустить обе площадки</button>
+                <button type="submit" value="plan">Подготовить план</button>
+                <button type="submit" value="probe">Проверить источник</button>
+                <button type="submit" value="status">Обновить статус</button>
+            </div>
+            <label class="collect-option">
+                <input type="checkbox" id="with-descriptions" checked>
+                Догружать описания и характеристики новых товаров Wildberries
+            </label>
+            <details id="upload-panel" hidden>
+                <summary>Загрузить сохранённый ответ витрины</summary>
+                <p>Выберите JSON или TXT с ответом AliExpress.</p>
+                <div class="action-row">
+                    <input type="file" id="upload" name="file" accept=".json,.txt,application/json,text/plain"
+                           aria-label="Сохранённый ответ витрины">
+                    <button type="submit" value="probe-file">Проверить файл</button>
+                    <button type="submit" value="import-page">Импортировать</button>
+                </div>
+            </details>
+            <section class="training" id="descriptions-panel" aria-labelledby="descriptions-title">
+                <div>
+                    <h2 id="descriptions-title">Описания Wildberries</h2>
+                    <p>Дополняет ранее собранные карточки Wildberries.</p>
+                </div>
+                <div>
+                    <label class="field-label" for="description-limit">Карточек за запуск</label>
+                    <div class="action-row">
+                        <input type="number" id="description-limit" min="1" th:max="${maxDescriptionBatch}" step="1" value="500">
+                        <button type="submit" value="descriptions" formnovalidate>Загрузить описания</button>
+                    </div>
+                </div>
+            </section>
+            <section class="training" aria-labelledby="training-title">
+                <div>
+                    <h2 id="training-title">Модель CatBoost</h2>
+                    <p id="model-status">Загружаем состояние модели…</p>
+                    <ul id="model-metrics" hidden></ul>
+                </div>
+                <button type="submit" value="train" formnovalidate>Обучить модель</button>
+            </section>
+        </form>
+        <p id="request-error" class="error" role="alert" hidden></p>
+        <noscript><p>Для запуска команд включите JavaScript.</p></noscript>
+    </section>
+
+    <div class="results">
+        <section class="panel coverage" aria-labelledby="coverage-title">
+            <h2 id="coverage-title">Заполнение квот</h2>
+            <p id="coverage-hint">Обновите статус, чтобы загрузить данные из PostgreSQL.</p>
+            <div id="quota-report" hidden>
+                <dl class="metrics">
+                    <div><dt>В квотах</dt><dd id="collected">—</dd></div>
+                    <div><dt>Цель</dt><dd id="goal">—</dd></div>
+                    <div><dt>До квот</dt><dd id="missing">—</dd></div>
+                </dl>
+                <progress id="quota-progress" max="100" value="0" aria-label="Заполнение квот"></progress>
+                <p id="quota-empty" class="job-status" hidden>Ценовые диапазоны появятся после подготовки плана.</p>
+                <div id="quota-table" class="table-wrap">
+                    <table>
+                        <caption id="quota-caption">Карточки по категориям и ценовым диапазонам</caption>
+                        <thead><tr><th scope="col">Категория</th></tr></thead>
+                        <tbody id="quota-bands"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel activity" aria-labelledby="activity-title">
+            <div class="activity-header">
+                <h2 id="activity-title">Журнал парсера</h2>
+                <button type="button" class="stop" id="stop" disabled>Остановить</button>
+            </div>
+            <p id="job-status" class="job-status" role="status">Задачи ещё не запускались.</p>
+            <p id="job-time" class="job-time" hidden></p>
+            <p id="job-speed" class="job-status" hidden></p>
+            <ol id="job-stages" class="job-stages" aria-label="Очередь площадок" hidden></ol>
+            <div id="source-issue" class="source-issue" role="status" hidden>
+                <strong id="source-issue-title"></strong>
+                <p id="source-issue-detail"></p>
+            </div>
+            <details id="technical-log" class="technical-log" open>
+                <summary>Технический журнал</summary>
+                <pre id="job-log" tabindex="0" aria-label="Вывод Python">Здесь появится вывод Python.</pre>
+            </details>
+        </section>
+    </div>
+</main>
+</body>
+</html>

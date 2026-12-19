@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Прогноз спроса и цены</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" th:href="@{/forecast.css}">
+</head>
+<body>
+<main class="shell">
+    <nav class="navigation" aria-label="Навигация">
+        <a class="brand-name" th:href="@{/}">Аналитика каталога</a>
+        <a class="nav-button" th:if="${!admin}" th:href="@{/login}">Войти</a>
+        <a class="nav-button" th:if="${admin}" th:href="@{/parser}">Управление</a>
+    </nav>
+
+    <header class="intro">
+        <h1>Прогноз спроса и цены</h1>
+        <p>Оценка товара относительно карточек той же категории на выбранном маркетплейсе.</p>
+    </header>
+
+    <div class="workspace">
+        <section class="panel parameters" aria-labelledby="parameters-title">
+            <h2 id="parameters-title">Параметры товара</h2>
+            <p class="notice" th:unless="${forecastReady}">Прогноз появится после сбора данных и обучения модели.</p>
+            <p class="error" role="alert" th:if="${forecastError}" th:text="${forecastError}"></p>
+            <form method="post" th:action="@{/forecast}" class="fields">
+                <label for="selection">Площадка и категория</label>
+                <select id="selection" name="selection" required>
+                    <option value="" disabled th:selected="${selection.isEmpty()}">Выбрать категорию</option>
+                    <optgroup th:each="market : ${marketOptions}" th:label="${market.name}">
+                        <option th:each="option : ${market.categories}" th:value="${option.value}"
+                                th:text="${option.label + ' · ' + (option.ready ? market.name : 'нет прогноза')}"
+                                th:selected="${option.value == selection}" th:disabled="${!option.ready}"></option>
+                    </optgroup>
+                </select>
+                <ul class="category-coverage" th:unless="${marketOptions.isEmpty()}" aria-label="Категории с прогнозом">
+                    <li th:each="market : ${marketOptions}"
+                        th:text="${market.name + ' · ' + market.ready + ' из ' + market.categories.size()}"></li>
+                </ul>
+
+                <label for="title">Название</label>
+                <input id="title" name="title" maxlength="500" required th:value="${title}"
+                       placeholder="Беспроводные наушники с шумоподавлением">
+                <p class="hint">Добавьте в название модель, размер или другие важные характеристики.</p>
+
+                <div class="paired-fields">
+                    <div class="fields">
+                        <label for="brand">Бренд <small>необязательно</small></label>
+                        <input id="brand" name="brand" maxlength="255" th:value="${brand}" placeholder="Название бренда">
+                    </div>
+                    <div class="fields">
+                        <label for="price">Цена предложения, ₽ <small>необязательно</small></label>
+                        <input id="price" name="price" inputmode="decimal" maxlength="13" th:value="${price}" placeholder="Например, 2490">
+                    </div>
+                </div>
+                <p class="hint">Если оставить цену пустой, индекс спроса будет рассчитан при оценочной цене.</p>
+
+                <label for="description">Описание Wildberries <small>необязательно</small></label>
+                <textarea id="description" name="description" rows="4" th:maxlength="${descriptionLimit}"
+                          th:text="${description}" placeholder="Материал, комплектация, особенности товара"></textarea>
+                <button class="primary" type="submit" th:disabled="${!forecastReady}">Рассчитать прогноз</button>
+            </form>
+        </section>
+
+        <section class="panel results" aria-labelledby="results-title">
+            <h2 id="results-title">Результат</h2>
+            <div class="empty-result" th:if="${result == null}">
+                <p class="notice">После расчёта здесь появятся индекс спроса и оценочная цена.</p>
+                <dl class="guide">
+                    <div>
+                        <dt>Индекс спроса</dt>
+                        <dd>Относительный балл от 0 до 100 среди товаров той же категории. Основан на отзывах WB или публичном счётчике «купили» AliExpress.</dd>
+                    </div>
+                    <div>
+                        <dt>Оценочная цена</dt>
+                        <dd>Цена похожего товара по данным одного среза каталога.</dd>
+                    </div>
+                </dl>
+            </div>
+            <div th:if="${result}">
+                <p class="result-context" th:text="${marketName + ' · ' + result.segment.categoryName}"></p>
+                <p class="notice" th:if="${descriptionPending}">Для выбранной площадки прогноз рассчитан без описания.</p>
+                <div class="metric demand">
+                    <p class="metric-label">Индекс спроса</p>
+                    <div th:if="${result.demandScore != null}">
+                        <strong th:text="${#numbers.formatDecimal(result.demandScore, 1, 0)}"></strong>
+                        <span class="unit">из 100</span>
+                        <meter min="0" max="100" th:value="${result.demandScore}" aria-label="Индекс спроса"></meter>
+                        <p class="hint" th:if="${result.segment.marketplace == 'wb'}">Оценка по числу отзывов в категории.</p>
+                        <p class="hint" th:if="${result.segment.marketplace == 'aliexpress'}">Оценка по показанному числу покупок в категории.</p>
+                        <p class="hint" th:if="${result.demandPosition != null}"
+                           th:text="${'Позиция в категории · выше примерно ' + #numbers.formatDecimal(result.demandPosition, 1, 0) + ' % карточек по оценке модели'}"></p>
+                        <p class="hint" th:text="${'Цена для расчёта индекса · ' + #numbers.formatDecimal(result.demandPrice, 1, 'WHITESPACE', 0, 'COMMA') + ' ₽'}"></p>
+                    </div>
+                    <p class="notice" th:if="${result.demandScore == null}">Для оценки спроса в этой категории пока мало данных.</p>
+                </div>
+                <div class="metric" th:if="${result.purchases != null}">
+                    <p class="metric-label">Оценка счётчика «купили»</p>
+                    <strong th:text="${'≈ ' + #numbers.formatInteger(result.purchases, 1, 'WHITESPACE')}"></strong>
+                    <p class="hint">AliExpress не указывает период, за который накоплен счётчик.</p>
+                </div>
+                <div class="metric">
+                    <p class="metric-label">Оценочная цена</p>
+                    <strong th:text="${#numbers.formatDecimal(result.price, 1, 'WHITESPACE', 0, 'COMMA')}"></strong>
+                    <span class="unit">₽</span>
+                    <p class="hint" th:text="${'В выборке категории · ' + #numbers.formatInteger(result.segment.cards, 1, 'WHITESPACE') + ' карточек'}"></p>
+                    <p class="hint" th:text="${'Цены в выборке · ' + #numbers.formatDecimal(result.segment.minPrice, 1, 'WHITESPACE', 0, 'COMMA') + '–' + #numbers.formatDecimal(result.segment.maxPrice, 1, 'WHITESPACE', 0, 'COMMA') + ' ₽'}"></p>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

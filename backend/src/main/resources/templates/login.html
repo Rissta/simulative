@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход в управление</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" th:href="@{/forecast.css}">
+</head>
+<body>
+<main class="shell">
+    <nav class="navigation"><a class="brand-name" th:href="@{/}">← Прогноз</a></nav>
+    <section class="panel login">
+        <h1>Вход в управление</h1>
+        <p th:if="${param.error}" class="error" role="alert">Проверьте логин и пароль.</p>
+        <form class="fields" method="post" th:action="@{/login}">
+            <label for="username">Логин</label>
+            <input id="username" name="username" autocomplete="username" required autofocus>
+            <label for="password">Пароль</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button type="submit" class="primary">Войти</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

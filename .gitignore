@@ -1,0 +1,35 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Java build and local IDE settings
+/backend/target/
+.idea/
+.vscode/
+*.iml
+
+# Python virtual environment, bytecode, and test caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Runtime files and local backups
+/python/parser/downloaded_files/
+/python/parser/.aliexpress-pause
+/python/parser/.aliexpress-pause.*
+/backups/
+*.log
+*.dump
+*.cbm
+
+# Practice materials and Office temporary files
+/exemple/
+/docs/**/*.docx
+/docs/**/*.pptx
+/docs/**/*.pdf
+/docs/**/*.xlsx
+/docs/model-*.html
+~$*
