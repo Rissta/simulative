@@ -33,3 +33,7 @@ __pycache__/
 /docs/**/*.xlsx
 /docs/model-*.html
 ~$*
+
+# Local tests
+/backend/src/test/
+/python/parser/tests/
